@@ -2,8 +2,10 @@ package com.chenmingbiu.shop.servlet;
 
 import com.chenmingbiu.shop.exception.BusinessException;
 import com.chenmingbiu.shop.model.Address;
+import com.chenmingbiu.shop.model.EmailLog;
 import com.chenmingbiu.shop.model.Order;
 import com.chenmingbiu.shop.model.User;
+import com.chenmingbiu.shop.service.MailService;
 import com.chenmingbiu.shop.service.OrderService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
@@ -24,10 +26,12 @@ import java.io.IOException;
 public class OrderServlet extends HttpServlet {
 
     private OrderService orderService;
+    private MailService mailService;
 
     @Override
     public void init() {
         orderService = Beans.get(getServletContext(), OrderService.class);
+        mailService = Beans.get(getServletContext(), MailService.class);
     }
 
     @Override
@@ -76,6 +80,7 @@ public class OrderServlet extends HttpServlet {
             req.setAttribute("order", order);
             req.setAttribute("items", orderService.listItems(order.getId()));
             req.setAttribute("payment", orderService.latestPayment(order.getId()).orElse(null));
+            req.setAttribute("emailLogs", mailService.listByOrder(order.getId()));
             req.getRequestDispatcher("/WEB-INF/views/order/detail.jsp").forward(req, resp);
         } catch (BusinessException e) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
@@ -122,7 +127,13 @@ public class OrderServlet extends HttpServlet {
         }
         try {
             orderService.pay(userId, orderId, ParamUtil.trim(req.getParameter("method")));
-            req.getSession().setAttribute("flash", "支付成功！");
+            // 支付成功后发送订单确认邮件（失败只记台账，不影响支付结果）
+            EmailLog mail = mailService.sendOrderConfirm(orderId);
+            if (mail != null && "sent".equals(mail.getStatus())) {
+                req.getSession().setAttribute("flash", "支付成功！订单确认邮件已发送至 " + mail.getRecipient());
+            } else {
+                req.getSession().setAttribute("flash", "支付成功！（订单确认邮件发送失败，详见本页下方「通知邮件记录」）");
+            }
         } catch (BusinessException e) {
             req.getSession().setAttribute("flashError", e.getMessage());
         }

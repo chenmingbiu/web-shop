@@ -26,6 +26,7 @@
         <mysql.version>9.5.0</mysql.version>
         <aspectj.version>1.9.27</aspectj.version>
         <jbcrypt.version>0.4</jbcrypt.version>
+        <angus.mail.version>2.0.5</angus.mail.version>
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.5.38</logback.version>
     </properties>
@@ -86,6 +87,13 @@
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>${jbcrypt.version}</version>
+        </dependency>
+
+        <!-- ===== 邮件（Jakarta Mail 实现：Angus Mail） ===== -->
+        <dependency>
+            <groupId>org.eclipse.angus</groupId>
+            <artifactId>angus-mail</artifactId>
+            <version>${angus.mail.version}</version>
         </dependency>
 
         <!-- ===== 日志 ===== -->

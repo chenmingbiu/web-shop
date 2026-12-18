@@ -87,6 +87,42 @@
         </c:if>
         <a class="btn btn-outline" href="${pageContext.request.contextPath}/orders">返回订单列表</a>
     </div>
+
+    <c:if test="${not empty emailLogs}">
+        <section class="card" style="margin-top:18px">
+            <h3 class="sub-title">通知邮件记录</h3>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>类型</th>
+                    <th>收件人</th>
+                    <th>状态</th>
+                    <th>时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                <c:forEach var="m" items="${emailLogs}">
+                    <tr>
+                        <td>${m.type eq 'order_confirm' ? '订单确认' : (m.type eq 'ship_notify' ? '发货通知' : m.type)}</td>
+                        <td><c:out value="${m.recipient}"/></td>
+                        <td>
+                            <c:choose>
+                                <c:when test="${m.status eq 'sent'}"><span class="badge badge-completed">已发送</span></c:when>
+                                <c:when test="${m.status eq 'failed'}">
+                                    <span class="badge badge-cancelled">发送失败</span>
+                                    <span class="muted"><c:out value="${m.errorMsg}"/></span>
+                                </c:when>
+                                <c:otherwise><span class="badge badge-pending_payment">待发送</span></c:otherwise>
+                            </c:choose>
+                        </td>
+                        <td><fmt:formatDate value="${m.sentAt ne null ? m.sentAt : m.createdAt}"
+                                            pattern="yyyy-MM-dd HH:mm:ss"/></td>
+                    </tr>
+                </c:forEach>
+                </tbody>
+            </table>
+        </section>
+    </c:if>
 </main>
 
 <jsp:include page="/WEB-INF/views/common/footer.jsp"/>
