@@ -1,5 +1,6 @@
 package com.chenmingbiu.shop.servlet;
 
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,9 +15,10 @@ import java.io.IOException;
 @WebServlet(name = "AdminHomeServlet", urlPatterns = {"/admin", "/admin/"})
 public class AdminHomeServlet extends HttpServlet {
 
+    /** 转发到管理后台首页视图 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/admin/index.jsp").forward(req, resp);
+        WebUtil.forward(req, resp, "admin/index.jsp");
     }
 }

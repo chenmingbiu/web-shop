@@ -39,6 +39,7 @@ public class OrderItemDao {
         }
     }
 
+    /** 查询某订单的全部明细（按明细 ID 升序） */
     public List<OrderItem> findByOrderId(long orderId) {
         String sql = "SELECT id, order_id, product_id, product_name, unit_price, quantity, subtotal "
                 + "FROM order_items WHERE order_id = ? ORDER BY id ASC";

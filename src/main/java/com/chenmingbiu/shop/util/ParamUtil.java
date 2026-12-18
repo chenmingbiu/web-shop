@@ -8,10 +8,12 @@ public final class ParamUtil {
     private ParamUtil() {
     }
 
+    /** null 安全地去除首尾空白 */
     public static String trim(String value) {
         return value == null ? "" : value.trim();
     }
 
+    /** 解析为 Long，空白或非法格式返回 null */
     public static Long toLongOrNull(String value) {
         if (value == null || value.isBlank()) {
             return null;
@@ -23,6 +25,7 @@ public final class ParamUtil {
         }
     }
 
+    /** 解析为 int，空白或非法格式返回默认值 */
     public static int toIntOr(String value, int defaultValue) {
         if (value == null || value.isBlank()) {
             return defaultValue;

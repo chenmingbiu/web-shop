@@ -8,6 +8,7 @@ import com.chenmingbiu.shop.service.CategoryService;
 import com.chenmingbiu.shop.service.ProductService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -29,12 +30,14 @@ public class ProductServlet extends HttpServlet {
     private ProductService productService;
     private CategoryService categoryService;
 
+    /** 从 Spring 容器取商品与分类业务 Bean */
     @Override
     public void init() {
         productService = Beans.get(getServletContext(), ProductService.class);
         categoryService = Beans.get(getServletContext(), CategoryService.class);
     }
 
+    /** /products 列表；/products/detail?id= 详情 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -48,6 +51,7 @@ public class ProductServlet extends HttpServlet {
         }
     }
 
+    /** 解析查询参数并渲染商品列表（支持关键词/分类/排序/分页） */
     private void list(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         ProductQuery query = new ProductQuery();
@@ -61,9 +65,10 @@ public class ProductServlet extends HttpServlet {
         req.setAttribute("pageResult", pageResult);
         req.setAttribute("query", query);
         req.setAttribute("categories", categoryService.listAll());
-        req.getRequestDispatcher("/WEB-INF/views/product/list.jsp").forward(req, resp);
+        WebUtil.forward(req, resp, "product/list.jsp");
     }
 
+    /** 商品详情页（仅上架商品可见） */
     private void detail(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
@@ -74,7 +79,7 @@ public class ProductServlet extends HttpServlet {
         try {
             Product product = productService.getOnSale(id);
             req.setAttribute("product", product);
-            req.getRequestDispatcher("/WEB-INF/views/product/detail.jsp").forward(req, resp);
+            WebUtil.forward(req, resp, "product/detail.jsp");
         } catch (BusinessException e) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
         }

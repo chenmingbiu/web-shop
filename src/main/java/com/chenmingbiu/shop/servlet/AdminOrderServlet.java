@@ -8,6 +8,7 @@ import com.chenmingbiu.shop.service.MailService;
 import com.chenmingbiu.shop.service.OrderService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -26,12 +27,14 @@ public class AdminOrderServlet extends HttpServlet {
     private OrderService orderService;
     private MailService mailService;
 
+    /** 从 Spring 容器取订单业务与邮件服务 Bean */
     @Override
     public void init() {
         orderService = Beans.get(getServletContext(), OrderService.class);
         mailService = Beans.get(getServletContext(), MailService.class);
     }
 
+    /** /admin/orders 列表；/admin/orders/detail?id= 详情 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -45,6 +48,7 @@ public class AdminOrderServlet extends HttpServlet {
         }
     }
 
+    /** /ship 发货；/cancel 取消；/resend 重发通知邮件 */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -60,6 +64,7 @@ public class AdminOrderServlet extends HttpServlet {
         }
     }
 
+    /** 订单列表：关键词 + 状态筛选 + 分页 */
     private void list(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         OrderQuery query = new OrderQuery();
@@ -69,9 +74,10 @@ public class AdminOrderServlet extends HttpServlet {
         query.setPage(ParamUtil.toIntOr(req.getParameter("page"), 1));
         req.setAttribute("pageResult", orderService.searchForAdmin(query));
         req.setAttribute("query", query);
-        forward(req, resp, "admin/order/list.jsp");
+        WebUtil.forward(req, resp, "admin/order/list.jsp");
     }
 
+    /** 订单详情：含明细、支付流水与邮件台账 */
     private void detail(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
@@ -85,7 +91,7 @@ public class AdminOrderServlet extends HttpServlet {
             req.setAttribute("items", orderService.listItems(order.getId()));
             req.setAttribute("payment", orderService.latestPayment(order.getId()).orElse(null));
             req.setAttribute("emailLogs", mailService.listByOrder(order.getId()));
-            forward(req, resp, "admin/order/detail.jsp");
+            WebUtil.forward(req, resp, "admin/order/detail.jsp");
         } catch (BusinessException e) {
             req.getSession().setAttribute("flashError", e.getMessage());
             resp.sendRedirect(req.getContextPath() + "/admin/orders");
@@ -152,8 +158,4 @@ public class AdminOrderServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/admin/orders/detail?id=" + id);
     }
 
-    private void forward(HttpServletRequest req, HttpServletResponse resp, String view)
-            throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/" + view).forward(req, resp);
-    }
 }

@@ -24,6 +24,7 @@ public class RememberTokenDao {
         this.dataSource = dataSource;
     }
 
+    /** 保存一条“记住我”令牌 */
     public void insert(RememberToken token) {
         String sql = "INSERT INTO remember_tokens (user_id, selector, token_hash, expires_at) VALUES (?, ?, ?, ?)";
         try (Connection conn = dataSource.getConnection();
@@ -38,6 +39,7 @@ public class RememberTokenDao {
         }
     }
 
+    /** 按 selector 查令牌 */
     public Optional<RememberToken> findBySelector(String selector) {
         String sql = "SELECT id, user_id, selector, token_hash, expires_at, created_at"
                 + " FROM remember_tokens WHERE selector = ?";
@@ -62,6 +64,7 @@ public class RememberTokenDao {
         }
     }
 
+    /** 删除指定 selector 的令牌（注销 / 过期清理时用） */
     public void deleteBySelector(String selector) {
         String sql = "DELETE FROM remember_tokens WHERE selector = ?";
         try (Connection conn = dataSource.getConnection();

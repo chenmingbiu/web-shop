@@ -67,6 +67,7 @@ public class UserService {
         return user;
     }
 
+    /** 注册字段格式校验（用户名、邮箱、密码规则） */
     private void validateRegistration(String username, String email, String password) {
         if (username.isEmpty()) {
             throw new BusinessException("请输入用户名");

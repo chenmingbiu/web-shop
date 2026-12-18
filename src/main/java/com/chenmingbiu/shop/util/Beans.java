@@ -13,6 +13,7 @@ public final class Beans {
     private Beans() {
     }
 
+    /** 从 ServletContext 取出 Spring 容器中的指定类型 Bean */
     public static <T> T get(ServletContext servletContext, Class<T> type) {
         Object attr = servletContext.getAttribute(AppContextListener.SPRING_CONTEXT);
         if (attr instanceof ApplicationContext ctx) {

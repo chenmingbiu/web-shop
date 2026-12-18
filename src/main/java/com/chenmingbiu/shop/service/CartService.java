@@ -25,6 +25,7 @@ public class CartService {
         this.productDao = productDao;
     }
 
+    /** 查询用户购物车（含商品展示信息） */
     public List<CartItem> listCart(long userId) {
         return cartDao.findByUser(userId);
     }
@@ -50,6 +51,7 @@ public class CartService {
         }
     }
 
+    /** 修改购物车条目数量：校验归属与库存 */
     public void updateQuantity(long userId, long itemId, int quantity) {
         if (quantity < 1) {
             throw new BusinessException("数量至少为 1");
@@ -64,6 +66,7 @@ public class CartService {
         cartDao.updateQuantity(itemId, userId, quantity);
     }
 
+    /** 删除购物车条目（校验归属） */
     public void removeItem(long userId, long itemId) {
         if (!cartDao.deleteByIdAndUser(itemId, userId)) {
             throw new BusinessException("购物车条目不存在");

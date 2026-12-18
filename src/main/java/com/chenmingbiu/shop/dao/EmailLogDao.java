@@ -53,6 +53,7 @@ public class EmailLogDao {
         }
     }
 
+    /** 回写发送成功：状态 sent、记录发送时间 */
     public void updateSent(long id) {
         String sql = "UPDATE email_logs SET status = 'sent', sent_at = NOW(), error_msg = NULL WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -64,6 +65,7 @@ public class EmailLogDao {
         }
     }
 
+    /** 回写发送失败：状态 failed、记录错误与重试次数 */
     public void updateFailed(long id, String errorMsg) {
         String sql = "UPDATE email_logs SET status = 'failed', error_msg = ?, retries = retries + 1 WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -95,6 +97,7 @@ public class EmailLogDao {
         return list;
     }
 
+    /** ResultSet → EmailLog 映射 */
     private static EmailLog mapRow(ResultSet rs) throws SQLException {
         EmailLog e = new EmailLog();
         e.setId(rs.getLong("id"));

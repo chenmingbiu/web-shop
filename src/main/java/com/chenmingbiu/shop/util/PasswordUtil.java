@@ -12,10 +12,12 @@ public final class PasswordUtil {
     private PasswordUtil() {
     }
 
+    /** 生成带随机盐的 BCrypt 哈希 */
     public static String hash(String rawPassword) {
         return BCrypt.hashpw(rawPassword, BCrypt.gensalt(COST));
     }
 
+    /** 校验明文密码与 BCrypt 哈希是否匹配 */
     public static boolean matches(String rawPassword, String hash) {
         if (rawPassword == null || hash == null) {
             return false;

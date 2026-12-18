@@ -279,6 +279,7 @@ public class OrderService {
         return orderDao.findById(orderId).orElse(order);
     }
 
+    /** 按 ID 取订单（管理端用，不存在抛业务异常） */
     public Order getOrder(long orderId) {
         return orderDao.findById(orderId).orElseThrow(() -> new BusinessException("订单不存在"));
     }
@@ -296,6 +297,7 @@ public class OrderService {
         return new PageResult<>(orderDao.search(query), total, query.getPage(), pageSize);
     }
 
+    /** 取订单并校验归属当前用户（防越权） */
     public Order getOrderOfUser(long userId, long orderId) {
         Order order = orderDao.findById(orderId).orElseThrow(() -> new BusinessException("订单不存在"));
         if (order.getUserId() != userId) {
@@ -304,14 +306,17 @@ public class OrderService {
         return order;
     }
 
+    /** 某用户的订单列表 */
     public List<Order> listOrders(long userId) {
         return orderDao.findByUser(userId);
     }
 
+    /** 某订单的明细列表 */
     public List<OrderItem> listItems(long orderId) {
         return orderItemDao.findByOrderId(orderId);
     }
 
+    /** 某订单最近一笔支付流水 */
     public Optional<Payment> latestPayment(long orderId) {
         return paymentDao.findLatestByOrderId(orderId);
     }
@@ -322,6 +327,7 @@ public class OrderService {
         return "WS" + ts + String.format("%04d", RANDOM.nextInt(10000));
     }
 
+    /** 归还连接（恢复自动提交后关闭），异常仅记日志 */
     private static void closeQuietly(Connection conn) {
         if (conn != null) {
             try {

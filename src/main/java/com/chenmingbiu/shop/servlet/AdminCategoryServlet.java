@@ -5,6 +5,7 @@ import com.chenmingbiu.shop.model.Category;
 import com.chenmingbiu.shop.service.CategoryService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -22,18 +23,20 @@ public class AdminCategoryServlet extends HttpServlet {
 
     private CategoryService categoryService;
 
+    /** 从 Spring 容器取分类业务 Bean */
     @Override
     public void init() {
         categoryService = Beans.get(getServletContext(), CategoryService.class);
     }
 
+    /** /admin/categories 列表；/admin/categories/edit?id= 编辑表单 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String path = req.getPathInfo();
         if (path == null || "/".equals(path)) {
             req.setAttribute("categories", categoryService.listAll());
-            forward(req, resp, "admin/category/list.jsp");
+            WebUtil.forward(req, resp, "admin/category/list.jsp");
         } else if ("/edit".equals(path)) {
             Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
             if (id == null) {
@@ -42,7 +45,7 @@ public class AdminCategoryServlet extends HttpServlet {
             }
             try {
                 req.setAttribute("category", categoryService.getById(id));
-                forward(req, resp, "admin/category/form.jsp");
+                WebUtil.forward(req, resp, "admin/category/form.jsp");
             } catch (BusinessException e) {
                 req.getSession().setAttribute("flashError", e.getMessage());
                 resp.sendRedirect(req.getContextPath() + "/admin/categories");
@@ -52,6 +55,7 @@ public class AdminCategoryServlet extends HttpServlet {
         }
     }
 
+    /** /save 保存（新增或修改），/delete 删除 */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -65,6 +69,7 @@ public class AdminCategoryServlet extends HttpServlet {
         }
     }
 
+    /** 保存分类：失败时回到对应页面回显错误 */
     private void save(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
@@ -86,7 +91,7 @@ public class AdminCategoryServlet extends HttpServlet {
                 req.setAttribute("formName", name);
                 req.setAttribute("formSortOrder", sortOrder);
                 req.setAttribute("categories", categoryService.listAll());
-                forward(req, resp, "admin/category/list.jsp");
+                WebUtil.forward(req, resp, "admin/category/list.jsp");
             } else {
                 // 修改失败：回到编辑表单
                 Category c = new Category();
@@ -94,11 +99,12 @@ public class AdminCategoryServlet extends HttpServlet {
                 c.setName(name);
                 c.setSortOrder(sortOrder);
                 req.setAttribute("category", c);
-                forward(req, resp, "admin/category/form.jsp");
+                WebUtil.forward(req, resp, "admin/category/form.jsp");
             }
         }
     }
 
+    /** 删除分类：有商品时以 flashError 提示 */
     private void delete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
         try {
@@ -113,8 +119,4 @@ public class AdminCategoryServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/admin/categories");
     }
 
-    private void forward(HttpServletRequest req, HttpServletResponse resp, String view)
-            throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/" + view).forward(req, resp);
-    }
 }

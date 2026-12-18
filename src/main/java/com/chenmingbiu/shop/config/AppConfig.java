@@ -40,6 +40,7 @@ public class AppConfig {
         return new HikariDataSource(config);
     }
 
+    /** 从环境变量拼出 JDBC URL（默认 127.0.0.1:3306/web_shop） */
     private static String jdbcUrl() {
         String host = env("DB_HOST", "127.0.0.1");
         String port = env("DB_PORT", "3306");
@@ -50,11 +51,13 @@ public class AppConfig {
                 + "&useSSL=false&allowPublicKeyRetrieval=true";
     }
 
+    /** 读环境变量，未设置或空白时取默认值 */
     private static String env(String key, String defaultValue) {
         String value = System.getenv(key);
         return (value == null || value.isBlank()) ? defaultValue : value.trim();
     }
 
+    /** 读必填环境变量，缺失时直接报错提示配置方式 */
     private static String requiredEnv(String key) {
         String value = System.getenv(key);
         if (value == null || value.isBlank()) {

@@ -34,6 +34,7 @@ public class ReportService {
         this.reportDao = reportDao;
     }
 
+    /** 汇总生成报表数据：指标卡 + 近 7 天趋势 + Top5 + 分类占比 + 状态分布 */
     public ReportData buildReport() {
         ReportData data = new ReportData();
 

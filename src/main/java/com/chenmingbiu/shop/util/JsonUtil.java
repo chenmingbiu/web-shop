@@ -10,6 +10,7 @@ public final class JsonUtil {
     private JsonUtil() {
     }
 
+    /** 字符串列表 → JSON 数组字面量 */
     public static String stringArray(List<String> items) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < items.size(); i++) {
@@ -21,6 +22,7 @@ public final class JsonUtil {
         return sb.append(']').toString();
     }
 
+    /** 数字列表 → JSON 数组字面量 */
     public static String numberArray(List<? extends Number> items) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < items.size(); i++) {
@@ -32,6 +34,7 @@ public final class JsonUtil {
         return sb.append(']').toString();
     }
 
+    /** 字符串 → JSON 字符串字面量（转义引号、反斜杠与控制字符） */
     private static String quote(String s) {
         if (s == null) {
             return "\"\"";

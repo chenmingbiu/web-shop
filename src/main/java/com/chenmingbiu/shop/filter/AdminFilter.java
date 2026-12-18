@@ -19,10 +19,12 @@ import java.io.IOException;
  */
 public class AdminFilter implements Filter {
 
+    /** 无初始化参数 */
     @Override
     public void init(FilterConfig filterConfig) {
     }
 
+    /** 校验登录用户为管理员，否则返回 403 */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -39,6 +41,7 @@ public class AdminFilter implements Filter {
         chain.doFilter(request, response);
     }
 
+    /** 无资源需释放 */
     @Override
     public void destroy() {
     }

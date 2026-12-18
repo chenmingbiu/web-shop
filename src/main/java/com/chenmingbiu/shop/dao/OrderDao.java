@@ -56,6 +56,7 @@ public class OrderDao {
         throw new SQLException("INSERT 未返回自增主键");
     }
 
+    /** 按 ID 查订单 */
     public Optional<Order> findById(long id) {
         return queryOne("SELECT " + COLUMNS + " FROM orders WHERE id = ?", id);
     }
@@ -155,6 +156,7 @@ public class OrderDao {
         return list;
     }
 
+    /** 统计符合条件的订单数（管理端分页用） */
     public long count(OrderQuery q) {
         List<Object> params = new ArrayList<>();
         String where = buildWhere(q, params);
@@ -172,6 +174,7 @@ public class OrderDao {
         }
     }
 
+    /** 拼接动态查询条件（关键词 / 状态），参数加入 params 列表 */
     private static String buildWhere(OrderQuery q, List<Object> params) {
         StringBuilder sb = new StringBuilder("WHERE 1 = 1 ");
         if (q.getKeyword() != null && !q.getKeyword().isBlank()) {
@@ -188,6 +191,7 @@ public class OrderDao {
         return sb.toString();
     }
 
+    /** 按 ID 查询单条订单的公共实现 */
     private Optional<Order> queryOne(String sql, long id) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

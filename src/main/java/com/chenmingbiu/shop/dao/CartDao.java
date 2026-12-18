@@ -79,6 +79,7 @@ public class CartDao {
         }
     }
 
+    /** 新增购物车条目，返回自增主键 */
     public long insert(long userId, long productId, int quantity) {
         String sql = "INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?)";
         try (Connection conn = dataSource.getConnection();
@@ -98,6 +99,7 @@ public class CartDao {
         }
     }
 
+    /** 修改条目数量（限定该用户自己的条目） */
     public boolean updateQuantity(long id, long userId, int quantity) {
         String sql = "UPDATE cart_items SET quantity = ? WHERE id = ? AND user_id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -111,6 +113,7 @@ public class CartDao {
         }
     }
 
+    /** 删除条目（限定该用户自己的条目） */
     public boolean deleteByIdAndUser(long id, long userId) {
         String sql = "DELETE FROM cart_items WHERE id = ? AND user_id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -131,6 +134,7 @@ public class CartDao {
         }
     }
 
+    /** ResultSet → CartItem（含联表商品字段） */
     private static CartItem mapRow(ResultSet rs) throws SQLException {
         CartItem c = new CartItem();
         c.setId(rs.getLong("id"));
@@ -145,6 +149,7 @@ public class CartDao {
         return c;
     }
 
+    /** 仅取购物车自身字段的映射 */
     private static CartItem mapBasic(ResultSet rs) throws SQLException {
         CartItem c = new CartItem();
         c.setId(rs.getLong("id"));

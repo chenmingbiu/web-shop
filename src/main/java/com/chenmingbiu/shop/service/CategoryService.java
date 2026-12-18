@@ -19,14 +19,17 @@ public class CategoryService {
         this.categoryDao = categoryDao;
     }
 
+    /** 全部分类（含每类商品数） */
     public List<Category> listAll() {
         return categoryDao.findAll();
     }
 
+    /** 按 ID 取分类，不存在抛业务异常 */
     public Category getById(long id) {
         return categoryDao.findById(id).orElseThrow(() -> new BusinessException("分类不存在"));
     }
 
+    /** 新增分类：名称非空且不重名 */
     public void create(String name, Integer sortOrder) {
         String n = normalizeName(name);
         if (categoryDao.existsByName(n)) {
@@ -38,6 +41,7 @@ public class CategoryService {
         categoryDao.insert(c);
     }
 
+    /** 修改分类：名称非空且不与其它分类重名 */
     public void update(long id, String name, Integer sortOrder) {
         String n = normalizeName(name);
         if (categoryDao.existsByNameExceptId(n, id)) {
@@ -52,6 +56,7 @@ public class CategoryService {
         }
     }
 
+    /** 删除分类：分类下还有商品时拒绝 */
     public void delete(long id) {
         Category category = categoryDao.findById(id).orElseThrow(() -> new BusinessException("分类不存在"));
         long count = category.getProductCount();
@@ -63,6 +68,7 @@ public class CategoryService {
         }
     }
 
+    /** 校验并规范化分类名称 */
     private static String normalizeName(String name) {
         String n = name == null ? "" : name.trim();
         if (n.isEmpty()) {

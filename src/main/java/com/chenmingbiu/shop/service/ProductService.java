@@ -43,6 +43,7 @@ public class ProductService {
         return doSearch(query, ADMIN_PAGE_SIZE);
     }
 
+    /** 分页查询公共逻辑：先计数、页码收敛后查当前页 */
     private PageResult<Product> doSearch(ProductQuery query, int pageSize) {
         query.setPageSize(pageSize);
         long total = productDao.count(query);
@@ -61,10 +62,12 @@ public class ProductService {
         return p;
     }
 
+    /** 按 ID 取商品（管理端用，不存在抛业务异常） */
     public Product getById(long id) {
         return productDao.findById(id).orElseThrow(() -> new BusinessException("商品不存在"));
     }
 
+    /** 新增商品（校验后写库） */
     public void create(Product product) {
         validate(product);
         productDao.insert(product);
@@ -83,12 +86,14 @@ public class ProductService {
         }
     }
 
+    /** 删除商品 */
     public void delete(long id) {
         if (!productDao.deleteById(id)) {
             throw new BusinessException("商品不存在");
         }
     }
 
+    /** 上下架切换 */
     public void updateStatus(long id, String status) {
         if (!"on_sale".equals(status) && !"off_sale".equals(status)) {
             throw new BusinessException("非法的商品状态");
@@ -98,6 +103,7 @@ public class ProductService {
         }
     }
 
+    /** 商品字段校验：名称、分类存在、价格/库存非负、状态合法 */
     private void validate(Product p) {
         if (p.getName() == null || p.getName().isBlank()) {
             throw new BusinessException("请输入商品名称");

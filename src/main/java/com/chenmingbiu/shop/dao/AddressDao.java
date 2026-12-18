@@ -47,6 +47,7 @@ public class AddressDao {
         return list;
     }
 
+    /** 按 ID 取地址并校验归属用户（防越权） */
     public Optional<Address> findByIdAndUser(long id, long userId) {
         String sql = "SELECT " + COLUMNS + " FROM addresses WHERE id = ? AND user_id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -61,6 +62,7 @@ public class AddressDao {
         }
     }
 
+    /** 新增收货地址，回填自增主键 */
     public long insert(Address a) {
         String sql = "INSERT INTO addresses (user_id, receiver, phone, province, city, detail, is_default) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -87,6 +89,7 @@ public class AddressDao {
         }
     }
 
+    /** ResultSet → Address 映射 */
     private static Address mapRow(ResultSet rs) throws SQLException {
         Address a = new Address();
         a.setId(rs.getLong("id"));

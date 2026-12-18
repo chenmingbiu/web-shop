@@ -1,5 +1,6 @@
 package com.chenmingbiu.shop.servlet;
 
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -14,12 +15,13 @@ import java.io.IOException;
 @WebServlet(name = "AccountServlet", urlPatterns = "/account/*")
 public class AccountServlet extends HttpServlet {
 
+    /** 只支持 /account/profile，其余 404 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String path = req.getPathInfo() == null ? "/profile" : req.getPathInfo();
         if ("/profile".equals(path)) {
-            req.getRequestDispatcher("/WEB-INF/views/account/profile.jsp").forward(req, resp);
+            WebUtil.forward(req, resp, "account/profile.jsp");
         } else {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }

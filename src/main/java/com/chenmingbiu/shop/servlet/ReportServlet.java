@@ -7,6 +7,7 @@ import com.chenmingbiu.shop.model.ReportData;
 import com.chenmingbiu.shop.service.ReportService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.JsonUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -23,11 +24,13 @@ public class ReportServlet extends HttpServlet {
 
     private ReportService reportService;
 
+    /** 从 Spring 容器取报表业务 Bean */
     @Override
     public void init() {
         reportService = Beans.get(getServletContext(), ReportService.class);
     }
 
+    /** 生成报表数据与图表 JSON，转发到报表页 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -48,6 +51,6 @@ public class ReportServlet extends HttpServlet {
         req.setAttribute("catValuesJson", JsonUtil.numberArray(
                 report.getCategorySales().stream().map(CategorySales::getAmount).toList()));
 
-        req.getRequestDispatcher("/WEB-INF/views/admin/report/index.jsp").forward(req, resp);
+        WebUtil.forward(req, resp, "admin/report/index.jsp");
     }
 }

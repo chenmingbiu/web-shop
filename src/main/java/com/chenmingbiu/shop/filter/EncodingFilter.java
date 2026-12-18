@@ -16,11 +16,12 @@ public class EncodingFilter implements Filter {
 
     private static final String ENCODING = "UTF-8";
 
+    /** 无初始化参数 */
     @Override
     public void init(FilterConfig filterConfig) {
-        // 无初始化参数
     }
 
+    /** 设置请求/响应编码为 UTF-8 后放行 */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -29,8 +30,8 @@ public class EncodingFilter implements Filter {
         chain.doFilter(request, response);
     }
 
+    /** 无资源需释放 */
     @Override
     public void destroy() {
-        // 无资源需释放
     }
 }

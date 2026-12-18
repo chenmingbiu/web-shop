@@ -93,12 +93,14 @@ public class RememberMeService {
         }
     }
 
+    /** 生成指定字节数的安全随机十六进制串 */
     private static String randomHex(int bytes) {
         byte[] buf = new byte[bytes];
         RANDOM.nextBytes(buf);
         return HexFormat.of().formatHex(buf);
     }
 
+    /** 计算字符串的 SHA-256 十六进制摘要 */
     private static String sha256Hex(String text) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");

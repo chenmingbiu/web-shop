@@ -19,6 +19,7 @@ import java.util.Locale;
 @WebServlet(name = "UploadsServlet", urlPatterns = "/uploads/*")
 public class UploadsServlet extends HttpServlet {
 
+    /** 从 UPLOAD_DIR 读取文件输出，含路径穿越校验 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {

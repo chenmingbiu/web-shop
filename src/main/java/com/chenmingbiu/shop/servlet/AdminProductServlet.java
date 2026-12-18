@@ -7,6 +7,7 @@ import com.chenmingbiu.shop.service.CategoryService;
 import com.chenmingbiu.shop.service.ProductService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -41,12 +42,14 @@ public class AdminProductServlet extends HttpServlet {
     private ProductService productService;
     private CategoryService categoryService;
 
+    /** 从 Spring 容器取商品与分类业务 Bean */
     @Override
     public void init() {
         productService = Beans.get(getServletContext(), ProductService.class);
         categoryService = Beans.get(getServletContext(), CategoryService.class);
     }
 
+    /** /admin/products 列表；/admin/products/edit 新增/编辑表单 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -60,6 +63,7 @@ public class AdminProductServlet extends HttpServlet {
         }
     }
 
+    /** /save 保存；/delete 删除；/status 上下架 */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -90,7 +94,7 @@ public class AdminProductServlet extends HttpServlet {
         req.setAttribute("pageResult", productService.searchForAdmin(query));
         req.setAttribute("query", query);
         req.setAttribute("categories", categoryService.listAll());
-        forward(req, resp, "admin/product/list.jsp");
+        WebUtil.forward(req, resp, "admin/product/list.jsp");
     }
 
     /** 新增（无 id）或编辑（?id=）表单 */
@@ -108,7 +112,7 @@ public class AdminProductServlet extends HttpServlet {
             }
         }
         req.setAttribute("categories", categoryService.listAll());
-        forward(req, resp, "admin/product/form.jsp");
+        WebUtil.forward(req, resp, "admin/product/form.jsp");
     }
 
     /** 保存商品（新增或修改），含图片上传 */
@@ -133,10 +137,11 @@ public class AdminProductServlet extends HttpServlet {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("product", product);
             req.setAttribute("categories", categoryService.listAll());
-            forward(req, resp, "admin/product/form.jsp");
+            WebUtil.forward(req, resp, "admin/product/form.jsp");
         }
     }
 
+    /** 删除商品，结果以 flash/flashError 提示 */
     private void delete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
         try {
@@ -151,6 +156,7 @@ public class AdminProductServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/admin/products");
     }
 
+    /** 上架 / 下架切换 */
     private void changeStatus(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
         String status = ParamUtil.trim(req.getParameter("status"));
@@ -261,13 +267,10 @@ public class AdminProductServlet extends HttpServlet {
         return envUploadDir() != null ? "uploads/products/" : UPLOAD_REL_DIR + "/";
     }
 
+    /** 读 UPLOAD_DIR 环境变量，未配置返回 null（走 webapp 内目录） */
     private static String envUploadDir() {
         String value = System.getenv("UPLOAD_DIR");
         return (value == null || value.isBlank()) ? null : value.trim();
     }
 
-    private void forward(HttpServletRequest req, HttpServletResponse resp, String view)
-            throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/" + view).forward(req, resp);
-    }
 }

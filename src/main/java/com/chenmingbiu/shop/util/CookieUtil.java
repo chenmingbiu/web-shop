@@ -32,6 +32,7 @@ public final class CookieUtil {
         return (ctx == null || ctx.isEmpty()) ? "/" : ctx;
     }
 
+    /** 写一个 HttpOnly Cookie（指定有效期与路径） */
     public static void add(HttpServletResponse resp, String name, String value, int maxAgeSeconds, String path) {
         Cookie cookie = new Cookie(name, value);
         cookie.setPath(path);

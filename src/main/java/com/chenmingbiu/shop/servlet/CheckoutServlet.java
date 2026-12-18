@@ -1,10 +1,10 @@
 package com.chenmingbiu.shop.servlet;
 
 import com.chenmingbiu.shop.model.CartItem;
-import com.chenmingbiu.shop.model.User;
 import com.chenmingbiu.shop.service.AddressService;
 import com.chenmingbiu.shop.service.CartService;
 import com.chenmingbiu.shop.util.Beans;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -23,16 +23,18 @@ public class CheckoutServlet extends HttpServlet {
     private CartService cartService;
     private AddressService addressService;
 
+    /** 从 Spring 容器取购物车与地址业务 Bean */
     @Override
     public void init() {
         cartService = Beans.get(getServletContext(), CartService.class);
         addressService = Beans.get(getServletContext(), AddressService.class);
     }
 
+    /** 购物车非空时展示结算页，否则回到购物车页 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        long userId = ((User) req.getSession().getAttribute("loginUser")).getId();
+        long userId = WebUtil.currentUserId(req);
         List<CartItem> items = cartService.listCart(userId);
         if (items.isEmpty()) {
             req.getSession().setAttribute("flashError", "购物车是空的，先去挑选商品吧");
@@ -42,6 +44,6 @@ public class CheckoutServlet extends HttpServlet {
         req.setAttribute("items", items);
         req.setAttribute("total", cartService.totalOf(items));
         req.setAttribute("addresses", addressService.listByUser(userId));
-        req.getRequestDispatcher("/WEB-INF/views/checkout.jsp").forward(req, resp);
+        WebUtil.forward(req, resp, "checkout.jsp");
     }
 }

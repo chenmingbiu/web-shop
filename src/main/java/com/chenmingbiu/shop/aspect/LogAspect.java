@@ -17,6 +17,7 @@ public class LogAspect {
 
     private static final Logger log = LoggerFactory.getLogger(LogAspect.class);
 
+    /** 环绕通知：记录 service 方法耗时，异常时记录并原样抛出 */
     @Around("execution(* com.chenmingbiu.shop.service..*.*(..))")
     public Object logServiceCall(ProceedingJoinPoint pjp) throws Throwable {
         long start = System.nanoTime();
@@ -33,6 +34,7 @@ public class LogAspect {
         }
     }
 
+    /** 将纳秒计时起点换算成已耗毫秒数 */
     private static long elapsedMillis(long startNanos) {
         return (System.nanoTime() - startNanos) / 1_000_000;
     }

@@ -47,6 +47,7 @@ public class CategoryDao {
         return list;
     }
 
+    /** 按 ID 查分类（含商品数） */
     public Optional<Category> findById(long id) {
         String sql = SELECT_WITH_COUNT + "WHERE c.id = ? GROUP BY c.id, c.name, c.sort_order";
         try (Connection conn = dataSource.getConnection();
@@ -60,6 +61,7 @@ public class CategoryDao {
         }
     }
 
+    /** 是否已存在同名分类 */
     public boolean existsByName(String name) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement("SELECT 1 FROM categories WHERE name = ? LIMIT 1")) {
@@ -72,6 +74,7 @@ public class CategoryDao {
         }
     }
 
+    /** 除指定分类外是否还有同名分类（编辑时用） */
     public boolean existsByNameExceptId(String name, long excludeId) {
         String sql = "SELECT 1 FROM categories WHERE name = ? AND id <> ? LIMIT 1";
         try (Connection conn = dataSource.getConnection();
@@ -86,6 +89,7 @@ public class CategoryDao {
         }
     }
 
+    /** 新增分类，回填自增主键 */
     public long insert(Category category) {
         String sql = "INSERT INTO categories (name, sort_order) VALUES (?, ?)";
         try (Connection conn = dataSource.getConnection();
@@ -106,6 +110,7 @@ public class CategoryDao {
         }
     }
 
+    /** 修改分类名称与排序号 */
     public boolean update(Category category) {
         String sql = "UPDATE categories SET name = ?, sort_order = ? WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -119,6 +124,7 @@ public class CategoryDao {
         }
     }
 
+    /** 删除分类 */
     public boolean deleteById(long id) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement("DELETE FROM categories WHERE id = ?")) {
@@ -129,6 +135,7 @@ public class CategoryDao {
         }
     }
 
+    /** ResultSet → Category 映射 */
     private static Category mapRow(ResultSet rs) throws SQLException {
         Category c = new Category();
         c.setId(rs.getLong("id"));

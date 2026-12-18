@@ -47,10 +47,12 @@ public class ReportDao {
         }
     }
 
+    /** 全部订单数 */
     public long countAllOrders() {
         return singleLong("SELECT COUNT(*) FROM orders", "统计订单总数失败");
     }
 
+    /** 有效订单数（已付款及以上） */
     public long countEffectiveOrders() {
         return singleLong("SELECT COUNT(*) FROM orders WHERE status IN " + EFFECTIVE_STATUSES, "统计有效订单数失败");
     }
@@ -141,6 +143,7 @@ public class ReportDao {
         return map;
     }
 
+    /** 执行只返回一个 long 的统计 SQL */
     private long singleLong(String sql, String errorMessage) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);

@@ -15,6 +15,7 @@ public class MockPaymentGateway implements PaymentGateway {
 
     private static final AtomicLong SEQ = new AtomicLong();
 
+    /** 模拟支付：直接返回“支付成功”流水（流水号 PAY+时间戳+序号） */
     @Override
     public Payment pay(Order order, String method) {
         Payment p = new Payment();

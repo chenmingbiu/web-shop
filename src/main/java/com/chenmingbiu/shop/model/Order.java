@@ -60,14 +60,6 @@ public class Order implements Serializable {
         return SHIPPED.equals(status);
     }
 
-    public boolean isCompleted() {
-        return COMPLETED.equals(status);
-    }
-
-    public boolean isCancelled() {
-        return CANCELLED.equals(status);
-    }
-
     public Long getId() {
         return id;
     }

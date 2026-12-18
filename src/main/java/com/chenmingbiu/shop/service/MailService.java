@@ -80,6 +80,7 @@ public class MailService {
         return sendAndLog(orderId, EmailLog.TYPE_SHIP_NOTIFY, user.getEmail(), subject, html);
     }
 
+    /** 某订单的通知邮件记录（新记录在前） */
     public List<EmailLog> listByOrder(long orderId) {
         return emailLogDao.findByOrderId(orderId);
     }
@@ -113,6 +114,7 @@ public class MailService {
         return entry;
     }
 
+    /** 按环境变量配置的 SMTP 参数发送一封 HTML 邮件 */
     private void send(String recipient, String subject, String html) throws MessagingException {
         String host = env("MAIL_HOST", "");
         if (host.isBlank()) {
@@ -161,6 +163,7 @@ public class MailService {
         Transport.send(message);
     }
 
+    /** 拼订单确认邮件正文（HTML） */
     private String buildOrderConfirmHtml(Order order, List<OrderItem> items, User user) {
         StringBuilder sb = new StringBuilder();
         sb.append(wrapStart("订单确认"));
@@ -174,6 +177,7 @@ public class MailService {
         return sb.toString();
     }
 
+    /** 拼发货通知邮件正文（HTML） */
     private String buildShipNotifyHtml(Order order, List<OrderItem> items, User user) {
         StringBuilder sb = new StringBuilder();
         sb.append(wrapStart("发货通知"));
@@ -186,15 +190,18 @@ public class MailService {
         return sb.toString();
     }
 
+    /** 邮件正文外层容器开始标签 + 标题 */
     private static String wrapStart(String title) {
         return "<div style=\"font-family:'Microsoft YaHei',Arial,sans-serif;max-width:640px;margin:0 auto;color:#222;line-height:1.6\">"
                 + "<h2 style=\"color:#0f6b5c\">" + title + "</h2>";
     }
 
+    /** 邮件正文收尾（免责说明 + 容器闭合） */
     private static String wrapEnd() {
         return "<p style=\"color:#888;font-size:12px\">本邮件由 web-shop 在线购物网站自动发送，请勿直接回复。</p></div>";
     }
 
+    /** 订单号 / 时间 / 状态等元信息段落 */
     private static String metaBlock(Order order, boolean withPaid) {
         SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         StringBuilder sb = new StringBuilder();
@@ -211,6 +218,7 @@ public class MailService {
         return sb.toString();
     }
 
+    /** 商品明细表格 */
     private static String itemsTable(List<OrderItem> items) {
         StringBuilder sb = new StringBuilder();
         sb.append("<table border=\"1\" cellspacing=\"0\" cellpadding=\"6\" "
@@ -226,11 +234,13 @@ public class MailService {
         return sb.toString();
     }
 
+    /** 收货信息段落 */
     private static String receiverBlock(Order order) {
         return "<p><b>收货信息：</b>" + esc(order.getReceiver()) + "　" + esc(order.getPhone())
                 + "<br>" + esc(order.getAddress()) + "</p>";
     }
 
+    /** HTML 转义，防注入 */
     private static String esc(String s) {
         if (s == null) {
             return "";
@@ -238,6 +248,7 @@ public class MailService {
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
+    /** 读环境变量，未设置或空白时取默认值 */
     private static String env(String key, String defaultValue) {
         String v = System.getenv(key);
         return (v == null || v.isBlank()) ? defaultValue : v.trim();

@@ -4,11 +4,11 @@ import com.chenmingbiu.shop.exception.BusinessException;
 import com.chenmingbiu.shop.model.Address;
 import com.chenmingbiu.shop.model.EmailLog;
 import com.chenmingbiu.shop.model.Order;
-import com.chenmingbiu.shop.model.User;
 import com.chenmingbiu.shop.service.MailService;
 import com.chenmingbiu.shop.service.OrderService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -28,12 +28,14 @@ public class OrderServlet extends HttpServlet {
     private OrderService orderService;
     private MailService mailService;
 
+    /** 从 Spring 容器取订单业务与邮件服务 Bean */
     @Override
     public void init() {
         orderService = Beans.get(getServletContext(), OrderService.class);
         mailService = Beans.get(getServletContext(), MailService.class);
     }
 
+    /** /orders 我的订单；/orders/detail?id= 订单详情 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -47,6 +49,7 @@ public class OrderServlet extends HttpServlet {
         }
     }
 
+    /** /create 提交订单、/pay 模拟支付、/cancel 取消、/confirm 确认收货 */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -64,16 +67,18 @@ public class OrderServlet extends HttpServlet {
         }
     }
 
+    /** 我的订单列表 */
     private void list(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         req.setAttribute("orders", orderService.listOrders(userId));
-        req.getRequestDispatcher("/WEB-INF/views/order/list.jsp").forward(req, resp);
+        WebUtil.forward(req, resp, "order/list.jsp");
     }
 
+    /** 订单详情（校验归属） */
     private void detail(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long id = ParamUtil.toLongOrNull(req.getParameter("id"));
         if (id == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -85,7 +90,7 @@ public class OrderServlet extends HttpServlet {
             req.setAttribute("items", orderService.listItems(order.getId()));
             req.setAttribute("payment", orderService.latestPayment(order.getId()).orElse(null));
             req.setAttribute("emailLogs", mailService.listByOrder(order.getId()));
-            req.getRequestDispatcher("/WEB-INF/views/order/detail.jsp").forward(req, resp);
+            WebUtil.forward(req, resp, "order/detail.jsp");
         } catch (BusinessException e) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND, e.getMessage());
         }
@@ -93,7 +98,7 @@ public class OrderServlet extends HttpServlet {
 
     /** 提交订单：addressId = 已有地址 ID 或 "new"（使用下方新填地址） */
     private void create(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         String addressIdParam = ParamUtil.trim(req.getParameter("addressId"));
         try {
             Order order;
@@ -123,7 +128,7 @@ public class OrderServlet extends HttpServlet {
 
     /** 模拟支付 */
     private void pay(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long orderId = ParamUtil.toLongOrNull(req.getParameter("orderId"));
         if (orderId == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -146,7 +151,7 @@ public class OrderServlet extends HttpServlet {
 
     /** 用户取消订单（仅待付款） */
     private void cancel(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long orderId = ParamUtil.toLongOrNull(req.getParameter("orderId"));
         if (orderId == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -163,7 +168,7 @@ public class OrderServlet extends HttpServlet {
 
     /** 确认收货（仅已发货订单） */
     private void confirm(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long orderId = ParamUtil.toLongOrNull(req.getParameter("orderId"));
         if (orderId == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
@@ -178,7 +183,4 @@ public class OrderServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/orders/detail?id=" + orderId);
     }
 
-    private static long currentUserId(HttpServletRequest req) {
-        return ((User) req.getSession().getAttribute("loginUser")).getId();
-    }
 }

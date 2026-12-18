@@ -28,10 +28,12 @@ import java.nio.charset.StandardCharsets;
  */
 public class AuthFilter implements Filter {
 
+    /** 无初始化参数 */
     @Override
     public void init(FilterConfig filterConfig) {
     }
 
+    /** 登录校验：Session → 记住我自动登录 → 跳转登录页 */
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -75,6 +77,7 @@ public class AuthFilter implements Filter {
         return true;
     }
 
+    /** 无资源需释放 */
     @Override
     public void destroy() {
     }

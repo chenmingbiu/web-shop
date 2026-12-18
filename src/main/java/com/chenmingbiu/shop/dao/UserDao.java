@@ -27,16 +27,9 @@ public class UserDao {
         this.dataSource = dataSource;
     }
 
+    /** 按 ID 查用户 */
     public Optional<User> findById(long id) {
         return queryOne("SELECT " + COLUMNS + " FROM users WHERE id = ?", id);
-    }
-
-    public Optional<User> findByUsername(String username) {
-        return queryOne("SELECT " + COLUMNS + " FROM users WHERE username = ?", username);
-    }
-
-    public Optional<User> findByEmail(String email) {
-        return queryOne("SELECT " + COLUMNS + " FROM users WHERE email = ?", email);
     }
 
     /** 登录用：用户名或邮箱均可作为账号 */
@@ -54,10 +47,12 @@ public class UserDao {
         }
     }
 
+    /** 用户名是否已被占用 */
     public boolean existsByUsername(String username) {
         return exists("SELECT 1 FROM users WHERE username = ? LIMIT 1", username);
     }
 
+    /** 邮箱是否已注册 */
     public boolean existsByEmail(String email) {
         return exists("SELECT 1 FROM users WHERE email = ? LIMIT 1", email);
     }
@@ -86,6 +81,7 @@ public class UserDao {
         }
     }
 
+    /** 按单个参数查询一条用户的公共实现 */
     private Optional<User> queryOne(String sql, Object param) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -98,6 +94,7 @@ public class UserDao {
         }
     }
 
+    /** 是否存在（查询结果为一行即存在） */
     private boolean exists(String sql, String param) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -110,6 +107,7 @@ public class UserDao {
         }
     }
 
+    /** ResultSet → User 映射 */
     private static User mapRow(ResultSet rs) throws SQLException {
         User u = new User();
         u.setId(rs.getLong("id"));

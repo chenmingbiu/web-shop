@@ -6,6 +6,7 @@ import com.chenmingbiu.shop.service.RememberMeService;
 import com.chenmingbiu.shop.service.UserService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.CookieUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -27,24 +28,27 @@ public class AuthServlet extends HttpServlet {
     private UserService userService;
     private RememberMeService rememberMeService;
 
+    /** 从 Spring 容器取用户业务与记住我服务 Bean */
     @Override
     public void init() {
         userService = Beans.get(getServletContext(), UserService.class);
         rememberMeService = Beans.get(getServletContext(), RememberMeService.class);
     }
 
+    /** GET：登录页 / 注册页 / 注销 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String path = req.getPathInfo() == null ? "/login" : req.getPathInfo();
         switch (path) {
-            case "/login" -> forward(req, resp, "auth/login");
-            case "/register" -> forward(req, resp, "auth/register");
+            case "/login" -> WebUtil.forward(req, resp, "auth/login.jsp");
+            case "/register" -> WebUtil.forward(req, resp, "auth/register.jsp");
             case "/logout" -> logout(req, resp);
             default -> resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
     }
 
+    /** POST：提交登录 / 注册 / 注销 */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -80,7 +84,7 @@ public class AuthServlet extends HttpServlet {
         } catch (BusinessException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("account", account == null ? "" : account.trim());
-            forward(req, resp, "auth/login");
+            WebUtil.forward(req, resp, "auth/login.jsp");
         }
     }
 
@@ -102,7 +106,7 @@ public class AuthServlet extends HttpServlet {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("username", username == null ? "" : username.trim());
             req.setAttribute("email", email == null ? "" : email.trim());
-            forward(req, resp, "auth/register");
+            WebUtil.forward(req, resp, "auth/register.jsp");
         }
     }
 
@@ -118,11 +122,6 @@ public class AuthServlet extends HttpServlet {
             session.invalidate();
         }
         resp.sendRedirect(req.getContextPath() + "/");
-    }
-
-    private void forward(HttpServletRequest req, HttpServletResponse resp, String view)
-            throws ServletException, IOException {
-        req.getRequestDispatcher("/WEB-INF/views/" + view + ".jsp").forward(req, resp);
     }
 
     /** 只允许站内相对路径，防止开放重定向（如 //evil.com） */

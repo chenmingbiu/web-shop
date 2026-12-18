@@ -2,10 +2,10 @@ package com.chenmingbiu.shop.servlet;
 
 import com.chenmingbiu.shop.exception.BusinessException;
 import com.chenmingbiu.shop.model.CartItem;
-import com.chenmingbiu.shop.model.User;
 import com.chenmingbiu.shop.service.CartService;
 import com.chenmingbiu.shop.util.Beans;
 import com.chenmingbiu.shop.util.ParamUtil;
+import com.chenmingbiu.shop.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -24,11 +24,13 @@ public class CartServlet extends HttpServlet {
 
     private CartService cartService;
 
+    /** 从 Spring 容器取购物车业务 Bean */
     @Override
     public void init() {
         cartService = Beans.get(getServletContext(), CartService.class);
     }
 
+    /** 查看购物车；/cart/add 的 GET 请求兜底跳回购物车页 */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -43,6 +45,7 @@ public class CartServlet extends HttpServlet {
         }
     }
 
+    /** /add 加购、/update 改数量、/remove 删除 */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -58,17 +61,19 @@ public class CartServlet extends HttpServlet {
         }
     }
 
+    /** 加载购物车并转发到列表页 */
     private void showCart(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         List<CartItem> items = cartService.listCart(userId);
         req.setAttribute("items", items);
         req.setAttribute("total", cartService.totalOf(items));
-        req.getRequestDispatcher("/WEB-INF/views/cart/list.jsp").forward(req, resp);
+        WebUtil.forward(req, resp, "cart/list.jsp");
     }
 
+    /** 加入购物车（POST） */
     private void add(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long productId = ParamUtil.toLongOrNull(req.getParameter("productId"));
         int quantity = ParamUtil.toIntOr(req.getParameter("quantity"), 1);
         try {
@@ -83,8 +88,9 @@ public class CartServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/cart");
     }
 
+    /** 修改数量（POST） */
     private void update(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long itemId = ParamUtil.toLongOrNull(req.getParameter("itemId"));
         int quantity = ParamUtil.toIntOr(req.getParameter("quantity"), 1);
         try {
@@ -99,8 +105,9 @@ public class CartServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/cart");
     }
 
+    /** 移除条目（POST） */
     private void remove(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        long userId = currentUserId(req);
+        long userId = WebUtil.currentUserId(req);
         Long itemId = ParamUtil.toLongOrNull(req.getParameter("itemId"));
         try {
             if (itemId == null) {
@@ -114,7 +121,4 @@ public class CartServlet extends HttpServlet {
         resp.sendRedirect(req.getContextPath() + "/cart");
     }
 
-    private static long currentUserId(HttpServletRequest req) {
-        return ((User) req.getSession().getAttribute("loginUser")).getId();
-    }
 }

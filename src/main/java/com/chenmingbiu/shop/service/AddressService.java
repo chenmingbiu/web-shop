@@ -22,6 +22,7 @@ public class AddressService {
         this.addressDao = addressDao;
     }
 
+    /** 查询某用户的全部收货地址 */
     public List<Address> listByUser(long userId) {
         return addressDao.findByUser(userId);
     }
@@ -40,6 +41,7 @@ public class AddressService {
         return address;
     }
 
+    /** 去首尾空白并校验各字段，不合法抛 BusinessException */
     private static void normalizeAndValidate(Address a) {
         a.setReceiver(normalize(a.getReceiver()));
         a.setPhone(normalize(a.getPhone()));
@@ -67,6 +69,7 @@ public class AddressService {
         }
     }
 
+    /** null 安全地去除首尾空白 */
     private static String normalize(String value) {
         return value == null ? "" : value.trim();
     }

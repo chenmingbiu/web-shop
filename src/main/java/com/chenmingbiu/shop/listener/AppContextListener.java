@@ -23,6 +23,7 @@ public class AppContextListener implements ServletContextListener {
 
     private static final Logger log = LoggerFactory.getLogger(AppContextListener.class);
 
+    /** 应用启动：创建 Spring 容器、初始化 HikariCP 连接池并自检数据库连接 */
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         log.info("正在启动 Spring 容器并初始化 HikariCP 连接池 ...");
@@ -42,6 +43,7 @@ public class AppContextListener implements ServletContextListener {
         log.info("Spring 容器启动完成，共注册 {} 个 Bean", ctx.getBeanDefinitionCount());
     }
 
+    /** 应用关闭：销毁 Spring 容器，释放连接池 */
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
         Object attr = sce.getServletContext().getAttribute(SPRING_CONTEXT);

@@ -57,6 +57,7 @@ public class ProductDao {
         return list;
     }
 
+    /** 统计符合条件的商品数（分页总计） */
     public long count(ProductQuery query) {
         List<Object> params = new ArrayList<>();
         String where = buildWhere(query, params);
@@ -72,6 +73,7 @@ public class ProductDao {
         }
     }
 
+    /** 按 ID 查商品（含分类名） */
     public Optional<Product> findById(long id) {
         String sql = SELECT_BASE + "WHERE p.id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -85,6 +87,7 @@ public class ProductDao {
         }
     }
 
+    /** 新增商品，回填自增主键 */
     public long insert(Product p) {
         String sql = "INSERT INTO products (category_id, name, description, price, stock, image_url, status) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -111,6 +114,7 @@ public class ProductDao {
         }
     }
 
+    /** 按 ID 更新商品全部可编辑字段 */
     public boolean update(Product p) {
         String sql = "UPDATE products SET category_id = ?, name = ?, description = ?, price = ?, "
                 + "stock = ?, image_url = ?, status = ? WHERE id = ?";
@@ -130,6 +134,7 @@ public class ProductDao {
         }
     }
 
+    /** 删除商品 */
     public boolean deleteById(long id) {
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement("DELETE FROM products WHERE id = ?")) {
@@ -140,6 +145,7 @@ public class ProductDao {
         }
     }
 
+    /** 修改商品上下架状态 */
     public boolean updateStatus(long id, String status) {
         String sql = "UPDATE products SET status = ? WHERE id = ?";
         try (Connection conn = dataSource.getConnection();
@@ -177,19 +183,7 @@ public class ProductDao {
         }
     }
 
-    /** 某分类下的商品数（分类删除前校验用） */
-    public long countByCategory(long categoryId) {
-        try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM products WHERE category_id = ?")) {
-            ps.setLong(1, categoryId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getLong(1) : 0L;
-            }
-        } catch (SQLException e) {
-            throw new DataAccessException("统计分类商品数失败", e);
-        }
-    }
-
+    /** 拼接动态查询条件（关键词 / 分类 / 状态），参数加入 params 列表 */
     private static String buildWhere(ProductQuery q, List<Object> params) {
         StringBuilder sb = new StringBuilder("WHERE 1 = 1 ");
         if (q.getKeyword() != null && !q.getKeyword().isBlank()) {
@@ -223,12 +217,14 @@ public class ProductDao {
         return " ORDER BY p.id ASC";
     }
 
+    /** 按顺序绑定 PreparedStatement 参数 */
     private static void bindParams(PreparedStatement ps, List<Object> params) throws SQLException {
         for (int i = 0; i < params.size(); i++) {
             ps.setObject(i + 1, params.get(i));
         }
     }
 
+    /** ResultSet → Product 映射 */
     private static Product mapRow(ResultSet rs) throws SQLException {
         Product p = new Product();
         p.setId(rs.getLong("id"));
