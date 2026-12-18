@@ -231,17 +231,39 @@ public class AdminProductServlet extends HttpServlet {
         if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("image/")) {
             throw new BusinessException("上传的文件不是图片");
         }
-        String realDir = getServletContext().getRealPath("/" + UPLOAD_REL_DIR);
-        if (realDir == null) {
-            throw new BusinessException("服务器无法定位上传目录");
-        }
-        Path dir = Paths.get(realDir);
+        Path dir = resolveProductUploadDir();
         Files.createDirectories(dir);
         String filename = UUID.randomUUID() + "." + ext;
         try (InputStream in = part.getInputStream()) {
             Files.copy(in, dir.resolve(filename), StandardCopyOption.REPLACE_EXISTING);
         }
-        return UPLOAD_REL_DIR + "/" + filename;
+        return productImageUrlPrefix() + filename;
+    }
+
+    /**
+     * 商品图片存放目录：配置了环境变量 UPLOAD_DIR 时存到 ${UPLOAD_DIR}/products
+     * （Docker 部署挂卷，容器重建不丢图）；否则存 webapp 内的 static/uploads/products（本地开发）。
+     */
+    private Path resolveProductUploadDir() {
+        String envDir = envUploadDir();
+        if (envDir != null) {
+            return Paths.get(envDir, "products");
+        }
+        String realDir = getServletContext().getRealPath("/" + UPLOAD_REL_DIR);
+        if (realDir == null) {
+            throw new BusinessException("服务器无法定位上传目录");
+        }
+        return Paths.get(realDir);
+    }
+
+    /** 图片 URL 前缀：与存放位置配套（UPLOAD_DIR 模式由 UploadsServlet 提供 /uploads/* 访问） */
+    private static String productImageUrlPrefix() {
+        return envUploadDir() != null ? "uploads/products/" : UPLOAD_REL_DIR + "/";
+    }
+
+    private static String envUploadDir() {
+        String value = System.getenv("UPLOAD_DIR");
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 
     private void forward(HttpServletRequest req, HttpServletResponse resp, String view)

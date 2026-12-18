@@ -1,0 +1,9 @@
+.git
+.env
+backups
+uploads
+mysql-data
+deploy
+src
+*.log
+README.md
