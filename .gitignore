@@ -1,0 +1,26 @@
+# ===== Maven 构建产物 =====
+target/
+*.war
+
+# ===== IDE / 编辑器 =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ===== 系统文件 =====
+Thumbs.db
+.DS_Store
+
+# ===== 本地敏感配置（不得入库）=====
+.env
+*.local.properties
+src/main/resources/jdbc.properties
+src/main/resources/mail.properties
+
+# ===== 运行期产物 =====
+logs/
+uploads/
+*.log
