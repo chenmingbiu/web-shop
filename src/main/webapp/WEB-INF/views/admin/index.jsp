@@ -22,10 +22,10 @@
             <h3>分类管理</h3>
             <p class="muted">维护商品分类与排序</p>
         </a>
-        <div class="card admin-card admin-card-disabled">
+        <a class="card admin-card" href="${pageContext.request.contextPath}/admin/orders">
             <h3>订单管理</h3>
-            <p class="muted">即将上线</p>
-        </div>
+            <p class="muted">查询订单、发货并发送通知邮件、取消订单回补库存</p>
+        </a>
         <div class="card admin-card admin-card-disabled">
             <h3>销售报表</h3>
             <p class="muted">即将上线</p>

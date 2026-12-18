@@ -167,6 +167,16 @@ public class ProductDao {
         }
     }
 
+    /** 取消订单事务内回补库存 */
+    public boolean increaseStock(Connection conn, long productId, int quantity) throws SQLException {
+        String sql = "UPDATE products SET stock = stock + ? WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setLong(2, productId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     /** 某分类下的商品数（分类删除前校验用） */
     public long countByCategory(long categoryId) {
         try (Connection conn = dataSource.getConnection();

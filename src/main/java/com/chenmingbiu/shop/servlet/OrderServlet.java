@@ -55,6 +55,10 @@ public class OrderServlet extends HttpServlet {
             create(req, resp);
         } else if ("/pay".equals(path)) {
             pay(req, resp);
+        } else if ("/cancel".equals(path)) {
+            cancel(req, resp);
+        } else if ("/confirm".equals(path)) {
+            confirm(req, resp);
         } else {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
         }
@@ -134,6 +138,40 @@ public class OrderServlet extends HttpServlet {
             } else {
                 req.getSession().setAttribute("flash", "支付成功！（订单确认邮件发送失败，详见本页下方「通知邮件记录」）");
             }
+        } catch (BusinessException e) {
+            req.getSession().setAttribute("flashError", e.getMessage());
+        }
+        resp.sendRedirect(req.getContextPath() + "/orders/detail?id=" + orderId);
+    }
+
+    /** 用户取消订单（仅待付款） */
+    private void cancel(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        long userId = currentUserId(req);
+        Long orderId = ParamUtil.toLongOrNull(req.getParameter("orderId"));
+        if (orderId == null) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        try {
+            orderService.cancelByUser(userId, orderId);
+            req.getSession().setAttribute("flash", "订单已取消，库存已回补");
+        } catch (BusinessException e) {
+            req.getSession().setAttribute("flashError", e.getMessage());
+        }
+        resp.sendRedirect(req.getContextPath() + "/orders/detail?id=" + orderId);
+    }
+
+    /** 确认收货（仅已发货订单） */
+    private void confirm(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        long userId = currentUserId(req);
+        Long orderId = ParamUtil.toLongOrNull(req.getParameter("orderId"));
+        if (orderId == null) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        try {
+            orderService.confirmReceipt(userId, orderId);
+            req.getSession().setAttribute("flash", "已确认收货，交易完成，感谢您的惠顾！");
         } catch (BusinessException e) {
             req.getSession().setAttribute("flashError", e.getMessage());
         }

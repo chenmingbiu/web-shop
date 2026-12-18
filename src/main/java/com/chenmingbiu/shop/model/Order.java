@@ -21,6 +21,8 @@ public class Order implements Serializable {
     private Long id;
     private String orderNo;
     private long userId;
+    /** 联表展示字段：下单用户名（管理端列表用，非表字段） */
+    private String username;
     private String status;
     private BigDecimal totalAmount;
     private String receiver;
@@ -88,6 +90,14 @@ public class Order implements Serializable {
 
     public void setUserId(long userId) {
         this.userId = userId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getStatus() {

@@ -84,6 +84,21 @@
                 <input type="hidden" name="method" value="mock">
                 <button type="submit" class="btn btn-primary">立即支付（模拟支付）</button>
             </form>
+            <form class="inline-form" method="post" action="${pageContext.request.contextPath}/orders/cancel"
+                  onsubmit="return confirm('确定取消该订单吗？');">
+                <input type="hidden" name="orderId" value="${order.id}">
+                <button type="submit" class="btn btn-outline">取消订单</button>
+            </form>
+        </c:if>
+        <c:if test="${order.paid}">
+            <span class="muted">已付款，等待商家发货</span>
+        </c:if>
+        <c:if test="${order.shipped}">
+            <form class="inline-form" method="post" action="${pageContext.request.contextPath}/orders/confirm"
+                  onsubmit="return confirm('确认已收到商品吗？');">
+                <input type="hidden" name="orderId" value="${order.id}">
+                <button type="submit" class="btn btn-primary">确认收货</button>
+            </form>
         </c:if>
         <a class="btn btn-outline" href="${pageContext.request.contextPath}/orders">返回订单列表</a>
     </div>

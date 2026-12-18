@@ -12,6 +12,8 @@ import com.chenmingbiu.shop.model.Address;
 import com.chenmingbiu.shop.model.CartItem;
 import com.chenmingbiu.shop.model.Order;
 import com.chenmingbiu.shop.model.OrderItem;
+import com.chenmingbiu.shop.model.OrderQuery;
+import com.chenmingbiu.shop.model.PageResult;
 import com.chenmingbiu.shop.model.Payment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -198,6 +200,100 @@ public class OrderService {
         }
         log.info("支付成功：orderNo={}，流水号={}", order.getOrderNo(), payment.getPaymentNo());
         return orderDao.findById(orderId).orElse(order);
+    }
+
+    /** 用户取消订单：仅待付款可取消，事务内改状态并回补库存 */
+    public void cancelByUser(long userId, long orderId) {
+        Order order = getOrderOfUser(userId, orderId);
+        if (!order.isPendingPayment()) {
+            throw new BusinessException("当前订单状态为「" + order.getStatusText() + "」，不可取消");
+        }
+        cancelAndRestock(orderId, false);
+    }
+
+    /** 管理员取消订单：待付款或已付款可取消（已付款按模拟退款处理），事务内回补库存 */
+    public void cancelByAdmin(long orderId) {
+        Order order = orderDao.findById(orderId).orElseThrow(() -> new BusinessException("订单不存在"));
+        if (!order.isPendingPayment() && !order.isPaid()) {
+            throw new BusinessException("当前订单状态为「" + order.getStatusText() + "」，不可取消");
+        }
+        cancelAndRestock(orderId, true);
+    }
+
+    /** 取消订单事务：条件改状态 → 逐项回补库存 → commit */
+    private void cancelAndRestock(long orderId, boolean allowPaid) {
+        List<OrderItem> items = orderItemDao.findByOrderId(orderId);
+        Connection conn = null;
+        try {
+            conn = dataSource.getConnection();
+            conn.setAutoCommit(false);
+            try {
+                if (!orderDao.markCancelled(conn, orderId, allowPaid)) {
+                    throw new BusinessException("订单状态已变化，请刷新页面后重试");
+                }
+                for (OrderItem item : items) {
+                    productDao.increaseStock(conn, item.getProductId(), item.getQuantity());
+                }
+                conn.commit();
+                log.info("订单已取消并回补库存：orderId={}", orderId);
+            } catch (RuntimeException | SQLException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException re) {
+                    log.warn("取消订单事务回滚失败", re);
+                }
+                if (e instanceof RuntimeException re) {
+                    throw re;
+                }
+                throw new DataAccessException("取消订单失败", e);
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("取消订单失败（获取连接）", e);
+        } finally {
+            closeQuietly(conn);
+        }
+    }
+
+    /** 管理员发货：仅已付款订单可发货 */
+    public Order ship(long orderId) {
+        Order order = orderDao.findById(orderId).orElseThrow(() -> new BusinessException("订单不存在"));
+        if (!order.isPaid()) {
+            throw new BusinessException("当前订单状态为「" + order.getStatusText() + "」，仅已付款订单可发货");
+        }
+        if (!orderDao.markShipped(orderId)) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
+        log.info("订单已发货：orderId={}", orderId);
+        return orderDao.findById(orderId).orElse(order);
+    }
+
+    /** 用户确认收货：已发货 → 已完成 */
+    public Order confirmReceipt(long userId, long orderId) {
+        Order order = getOrderOfUser(userId, orderId);
+        if (!order.isShipped()) {
+            throw new BusinessException("当前订单状态为「" + order.getStatusText() + "」，不可确认收货");
+        }
+        if (!orderDao.markCompleted(orderId, userId)) {
+            throw new BusinessException("订单状态已变化，请刷新页面后重试");
+        }
+        return orderDao.findById(orderId).orElse(order);
+    }
+
+    public Order getOrder(long orderId) {
+        return orderDao.findById(orderId).orElseThrow(() -> new BusinessException("订单不存在"));
+    }
+
+    /** 管理端订单分页查询（关键词 + 状态） */
+    public PageResult<Order> searchForAdmin(OrderQuery query) {
+        int pageSize = 10;
+        query.setPageSize(pageSize);
+        if (query.getStatus() != null && query.getStatus().isBlank()) {
+            query.setStatus(null);
+        }
+        long total = orderDao.count(query);
+        int totalPages = total == 0 ? 1 : (int) ((total + pageSize - 1) / pageSize);
+        query.setPage(Math.min(Math.max(1, query.getPage()), totalPages));
+        return new PageResult<>(orderDao.search(query), total, query.getPage(), pageSize);
     }
 
     public Order getOrderOfUser(long userId, long orderId) {

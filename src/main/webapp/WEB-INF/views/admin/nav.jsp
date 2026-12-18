@@ -3,4 +3,5 @@
     <a href="${pageContext.request.contextPath}/admin/">后台首页</a>
     <a href="${pageContext.request.contextPath}/admin/products">商品管理</a>
     <a href="${pageContext.request.contextPath}/admin/categories">分类管理</a>
+    <a href="${pageContext.request.contextPath}/admin/orders">订单管理</a>
 </nav>
