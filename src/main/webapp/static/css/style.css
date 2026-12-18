@@ -686,3 +686,109 @@ a {
     border: 1px solid var(--border);
     margin: 4px 0 8px;
 }
+
+/* ---------- 购物车 / 结算 / 订单 ---------- */
+.cart-product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cart-product img.thumb-sm {
+    width: 56px;
+    height: 42px;
+}
+
+.qty-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qty-input {
+    width: 72px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.summary-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.total-amount {
+    font-size: 22px;
+    color: #c2410c;
+    font-weight: 700;
+}
+
+.address-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.address-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.address-item:hover {
+    border-color: var(--primary);
+}
+
+.address-item input {
+    margin-top: 4px;
+}
+
+.add-cart-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 2px;
+}
+
+.add-cart-form input[type=number] {
+    width: 80px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.badge-pending_payment {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-paid {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.badge-shipped {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.badge-completed {
+    background: #e7f6ec;
+    color: #05603a;
+}
+
+.badge-cancelled {
+    background: #f1f5f9;
+    color: #64748b;
+}

@@ -50,6 +50,28 @@
                     </c:otherwise>
                 </c:choose>
             </p>
+
+            <c:if test="${product.stock > 0}">
+                <c:choose>
+                    <c:when test="${empty sessionScope.loginUser}">
+                        <c:url var="loginUrl" value="/auth/login">
+                            <c:param name="redirect" value="/products/detail?id=${product.id}"/>
+                        </c:url>
+                        <p><a class="btn btn-primary" href="${loginUrl}">登录后购买</a></p>
+                    </c:when>
+                    <c:otherwise>
+                        <form class="add-cart-form" method="post"
+                              action="${pageContext.request.contextPath}/cart/add">
+                            <input type="hidden" name="productId" value="${product.id}">
+                            <label>数量
+                                <input type="number" name="quantity" value="1" min="1" max="${product.stock}" required>
+                            </label>
+                            <button type="submit" class="btn btn-primary">加入购物车</button>
+                        </form>
+                    </c:otherwise>
+                </c:choose>
+            </c:if>
+
             <hr class="divider">
             <h3 class="sub-title">商品介绍</h3>
             <p class="detail-desc"><c:out value="${product.description}"/></p>
