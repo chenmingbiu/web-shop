@@ -4,6 +4,7 @@
     <div class="container nav">
         <a class="brand" href="${pageContext.request.contextPath}/">web-shop</a>
         <nav class="nav-links">
+            <a href="${pageContext.request.contextPath}/products">全部商品</a>
             <c:choose>
                 <c:when test="${not empty sessionScope.loginUser}">
                     <span class="welcome">你好，<c:out value="${sessionScope.loginUser.username}"/></span>

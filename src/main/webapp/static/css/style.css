@@ -250,3 +250,439 @@ a {
 .profile-list dd {
     margin: 0;
 }
+
+/* ---------- 首页 CTA ---------- */
+.hero-cta {
+    margin-top: 22px;
+}
+
+/* ---------- 商品列表 ---------- */
+.category-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.category-tabs a {
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    text-decoration: none;
+    color: var(--text);
+    background: #fff;
+}
+
+.category-tabs a.active,
+.category-tabs a:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.search-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.search-bar input[type=text],
+.search-bar select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.search-bar input[type=text] {
+    width: 240px;
+}
+
+.result-count {
+    margin-left: auto;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.product-card {
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow .15s;
+}
+
+.product-card:hover {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, .12);
+}
+
+.product-card .thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #eef2f5;
+}
+
+.thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.product-card .body {
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.product-card .name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+.product-card .name:hover {
+    color: var(--primary);
+}
+
+.product-card .cat {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.product-card .price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+}
+
+.price {
+    color: #c2410c;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.badge-ok {
+    background: #e7f6ec;
+    color: var(--success);
+}
+
+.badge-off {
+    background: #f1f5f9;
+    color: var(--muted);
+}
+
+.badge-warn {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 30px;
+    color: var(--text);
+}
+
+/* ---------- 分页 ---------- */
+.pagination {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin: 26px 0 6px;
+    flex-wrap: wrap;
+}
+
+.pagination a,
+.pagination span {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.pagination a:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.pagination .current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.pagination .disabled {
+    color: #94a3b8;
+}
+
+/* ---------- 商品详情 ---------- */
+.breadcrumb {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 24px 0 0;
+}
+
+.breadcrumb a {
+    text-decoration: none;
+}
+
+.detail-wrap {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 28px;
+    align-items: start;
+    margin-top: 18px;
+}
+
+.detail-img {
+    width: 100%;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.detail-img-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+}
+
+.detail-info h1 {
+    margin: 0 0 10px;
+    font-size: 24px;
+}
+
+.detail-meta {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 14px;
+}
+
+.detail-price {
+    font-size: 28px;
+    font-weight: 700;
+    color: #c2410c;
+    margin: 10px 0 14px;
+}
+
+.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
+}
+
+.sub-title {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.detail-desc {
+    white-space: pre-line;
+    color: #334155;
+    margin: 0;
+}
+
+/* ---------- 管理后台 ---------- */
+.admin-nav {
+    display: flex;
+    gap: 4px;
+    margin: 18px 0 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.admin-nav a {
+    padding: 8px 14px;
+    text-decoration: none;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+}
+
+.admin-nav a:hover {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}
+
+.admin-cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.admin-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+}
+
+.admin-card h3 {
+    margin: 0 0 6px;
+}
+
+.admin-card p {
+    margin: 0;
+}
+
+.admin-card-disabled {
+    opacity: .65;
+}
+
+.table-card {
+    padding: 0;
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table tr:last-child td {
+    border-bottom: none;
+}
+
+.table th {
+    background: #f8fafc;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.table td.num,
+.table th.num {
+    text-align: right;
+}
+
+.table img.thumb-sm {
+    width: 46px;
+    height: 34px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: #fff;
+}
+
+.table .actions {
+    white-space: nowrap;
+}
+
+.table .actions form {
+    margin-left: 4px;
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 13px;
+    border-radius: 5px;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+.btn-outline {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.inline-form {
+    display: inline;
+}
+
+.form select,
+.form textarea,
+.form input[type=number] {
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+}
+
+.form textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.form input[type=file] {
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.form-preview {
+    width: 160px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin: 4px 0 8px;
+}
