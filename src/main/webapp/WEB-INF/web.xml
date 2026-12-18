@@ -6,6 +6,11 @@
 
     <display-name>web-shop</display-name>
 
+    <!-- 监听器：应用启动时创建 Spring 容器 + HikariCP 连接池 -->
+    <listener>
+        <listener-class>com.chenmingbiu.shop.listener.AppContextListener</listener-class>
+    </listener>
+
     <!-- 会话超时：30 分钟 -->
     <session-config>
         <session-timeout>30</session-timeout>
