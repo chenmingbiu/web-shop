@@ -792,3 +792,59 @@ a {
     background: #f1f5f9;
     color: #64748b;
 }
+
+/* ---------- 销售统计报表 ---------- */
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.metric {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
+}
+
+.metric .label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.metric .value {
+    font-size: 24px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.metric .value small {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.chart-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .08);
+}
+
+.chart-card h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+}
+
+.chart-box {
+    position: relative;
+    height: 280px;
+}

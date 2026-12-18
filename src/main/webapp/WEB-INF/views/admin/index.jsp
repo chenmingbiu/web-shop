@@ -26,10 +26,10 @@
             <h3>订单管理</h3>
             <p class="muted">查询订单、发货并发送通知邮件、取消订单回补库存</p>
         </a>
-        <div class="card admin-card admin-card-disabled">
+        <a class="card admin-card" href="${pageContext.request.contextPath}/admin/reports">
             <h3>销售报表</h3>
-            <p class="muted">即将上线</p>
-        </div>
+            <p class="muted">销售额、趋势、销量排行与分类占比</p>
+        </a>
     </div>
 </main>
 
