@@ -25,6 +25,7 @@
         <hikari.version>6.3.3</hikari.version>
         <mysql.version>9.5.0</mysql.version>
         <aspectj.version>1.9.27</aspectj.version>
+        <jbcrypt.version>0.4</jbcrypt.version>
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.5.38</logback.version>
     </properties>
@@ -78,6 +79,13 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <version>${mysql.version}</version>
+        </dependency>
+
+        <!-- ===== 密码哈希（BCrypt） ===== -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>${jbcrypt.version}</version>
         </dependency>
 
         <!-- ===== 日志 ===== -->

@@ -1,0 +1,252 @@
+/* ============================================================
+   web-shop 全站样式
+   ============================================================ */
+:root {
+    --primary: #0f6b5c;
+    --primary-dark: #0b5347;
+    --bg: #f4f6f8;
+    --text: #1f2937;
+    --muted: #64748b;
+    --border: #dbe2e8;
+    --danger: #b42318;
+    --success: #05603a;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.container {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+a {
+    color: var(--primary);
+}
+
+/* ---------- 顶部导航 ---------- */
+.site-header {
+    background: var(--primary);
+    color: #fff;
+}
+
+.site-header .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+}
+
+.site-header .brand {
+    color: #fff;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.site-header .nav-links a {
+    color: #e6f4f1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.site-header .nav-links a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.site-header .welcome {
+    color: #c7e5df;
+    font-size: 14px;
+}
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    padding: 18px 0;
+    text-align: center;
+    margin-top: 40px;
+}
+
+/* ---------- 卡片 ---------- */
+.card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 28px 30px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .08), 0 4px 16px rgba(15, 23, 42, .04);
+}
+
+/* ---------- 登录 / 注册页 ---------- */
+.auth-page {
+    display: flex;
+    justify-content: center;
+    padding: 48px 0;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-card h1 {
+    margin: 0 0 18px;
+    font-size: 22px;
+}
+
+/* ---------- 表单 ---------- */
+.form label {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 14px;
+    color: #334155;
+}
+
+.form input[type=text],
+.form input[type=email],
+.form input[type=password] {
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    outline: none;
+    background: #fff;
+}
+
+.form input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 107, 92, .12);
+}
+
+.form .checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form .checkbox input {
+    margin: 0;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+    display: inline-block;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* ---------- 提示条 ---------- */
+.alert {
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin: 0 0 14px;
+}
+
+.alert-error {
+    background: #fdecea;
+    color: var(--danger);
+}
+
+.alert-success {
+    background: #e7f6ec;
+    color: var(--success);
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.auth-card .muted {
+    margin: 16px 0 0;
+    text-align: center;
+}
+
+/* ---------- 首页 hero ---------- */
+.hero {
+    text-align: center;
+    padding: 72px 0 40px;
+}
+
+.hero h1 {
+    font-size: 32px;
+    margin: 0 0 12px;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+/* ---------- 个人中心 ---------- */
+.page-title {
+    margin: 32px 0 18px;
+    font-size: 22px;
+}
+
+.profile-list {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    row-gap: 10px;
+    margin: 0;
+}
+
+.profile-list dt {
+    color: var(--muted);
+}
+
+.profile-list dd {
+    margin: 0;
+}
