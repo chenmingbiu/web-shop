@@ -152,6 +152,21 @@ public class ProductDao {
         }
     }
 
+    /**
+     * 下单事务内扣减库存：带「库存足够且上架」条件，返回 false 表示库存不足/已下架（需回滚）。
+     * 行锁由 InnoDB 的 UPDATE 语句持有，天然原子，无需先查后改。
+     */
+    public boolean decreaseStock(Connection conn, long productId, int quantity) throws SQLException {
+        String sql = "UPDATE products SET stock = stock - ? "
+                + "WHERE id = ? AND stock >= ? AND status = 'on_sale'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quantity);
+            ps.setLong(2, productId);
+            ps.setInt(3, quantity);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     /** 某分类下的商品数（分类删除前校验用） */
     public long countByCategory(long categoryId) {
         try (Connection conn = dataSource.getConnection();
