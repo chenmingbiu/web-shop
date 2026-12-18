@@ -128,6 +128,8 @@ public class MailService {
         Properties props = new Properties();
         props.put("mail.smtp.host", host);
         props.put("mail.smtp.port", port);
+        // 让自动生成的 Message-ID 使用发件域名（如 @126.com），而不是容器主机名（容器 ID），提高收件方评分
+        props.put("mail.from", from);
         props.put("mail.smtp.connectiontimeout", "8000");
         props.put("mail.smtp.timeout", "8000");
         props.put("mail.smtp.writetimeout", "8000");
