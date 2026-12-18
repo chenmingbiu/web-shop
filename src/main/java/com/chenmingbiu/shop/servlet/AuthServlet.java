@@ -2,8 +2,10 @@ package com.chenmingbiu.shop.servlet;
 
 import com.chenmingbiu.shop.exception.BusinessException;
 import com.chenmingbiu.shop.model.User;
+import com.chenmingbiu.shop.service.RememberMeService;
 import com.chenmingbiu.shop.service.UserService;
 import com.chenmingbiu.shop.util.Beans;
+import com.chenmingbiu.shop.util.CookieUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -23,10 +25,12 @@ import java.io.IOException;
 public class AuthServlet extends HttpServlet {
 
     private UserService userService;
+    private RememberMeService rememberMeService;
 
     @Override
     public void init() {
         userService = Beans.get(getServletContext(), UserService.class);
+        rememberMeService = Beans.get(getServletContext(), RememberMeService.class);
     }
 
     @Override
@@ -64,6 +68,13 @@ public class AuthServlet extends HttpServlet {
             req.changeSessionId();
             req.getSession().setAttribute("loginUser", user);
 
+            // 勾选“记住我” → 签发令牌写入 Cookie（HttpOnly，14 天）
+            if ("1".equals(req.getParameter("remember"))) {
+                String token = rememberMeService.issue(user.getId());
+                CookieUtil.add(resp, RememberMeService.COOKIE_NAME, token,
+                        RememberMeService.VALID_DAYS * 24 * 3600, CookieUtil.cookiePath(req));
+            }
+
             String target = safeRedirect(req.getParameter("redirect"));
             resp.sendRedirect(req.getContextPath() + (target != null ? target : "/"));
         } catch (BusinessException e) {
@@ -95,8 +106,13 @@ public class AuthServlet extends HttpServlet {
         }
     }
 
-    /** 注销：销毁 Session 后回到首页 */
+    /** 注销：撤销“记住我”令牌、清除 Cookie，销毁 Session 后回到首页 */
     private void logout(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        String cookieValue = CookieUtil.get(req, RememberMeService.COOKIE_NAME);
+        if (cookieValue != null) {
+            rememberMeService.revoke(cookieValue);
+            CookieUtil.remove(resp, RememberMeService.COOKIE_NAME, CookieUtil.cookiePath(req));
+        }
         HttpSession session = req.getSession(false);
         if (session != null) {
             session.invalidate();

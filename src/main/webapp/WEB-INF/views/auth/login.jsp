@@ -31,6 +31,10 @@
             <label>密码
                 <input type="password" name="password" required maxlength="64" autocomplete="current-password">
             </label>
+            <label class="checkbox">
+                <input type="checkbox" name="remember" value="1" ${param.remember eq '1' ? 'checked' : ''}>
+                记住我（14 天内免登录）
+            </label>
             <button type="submit" class="btn btn-primary btn-block">登 录</button>
         </form>
 

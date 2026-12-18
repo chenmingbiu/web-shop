@@ -11,6 +11,42 @@
         <listener-class>com.chenmingbiu.shop.listener.AppContextListener</listener-class>
     </listener>
 
+    <!-- ============ 过滤器（web.xml 中的声明顺序即过滤链执行顺序） ============ -->
+
+    <!-- 1. 编码过滤：全站 UTF-8 -->
+    <filter>
+        <filter-name>EncodingFilter</filter-name>
+        <filter-class>com.chenmingbiu.shop.filter.EncodingFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>EncodingFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <!-- 2. 登录校验：未登录跳转登录页（支持“记住我”自动登录） -->
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.chenmingbiu.shop.filter.AuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/account/*</url-pattern>
+        <url-pattern>/cart/*</url-pattern>
+        <url-pattern>/checkout</url-pattern>
+        <url-pattern>/orders/*</url-pattern>
+        <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
+
+    <!-- 3. 管理员角色校验：非管理员 403 -->
+    <filter>
+        <filter-name>AdminFilter</filter-name>
+        <filter-class>com.chenmingbiu.shop.filter.AdminFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>AdminFilter</filter-name>
+        <url-pattern>/admin/*</url-pattern>
+    </filter-mapping>
+
     <!-- 会话超时：30 分钟 -->
     <session-config>
         <session-timeout>30</session-timeout>

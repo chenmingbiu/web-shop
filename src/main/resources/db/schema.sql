@@ -11,6 +11,7 @@ CREATE DATABASE IF NOT EXISTS web_shop
 
 USE web_shop;
 
+DROP TABLE IF EXISTS remember_tokens;
 DROP TABLE IF EXISTS email_logs;
 DROP TABLE IF EXISTS payments;
 DROP TABLE IF EXISTS order_items;
@@ -181,3 +182,20 @@ CREATE TABLE email_logs (
     KEY idx_email_logs_status (status),
     CONSTRAINT fk_email_logs_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='邮件发送台账';
+
+-- ------------------------------------------------------------
+-- 10. “记住我”令牌表（Cookie 自动登录）
+--     Cookie 明文 = selector:token；库中只存 token 的 SHA-256 摘要
+-- ------------------------------------------------------------
+CREATE TABLE remember_tokens (
+    id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '令牌ID',
+    user_id    BIGINT UNSIGNED NOT NULL                COMMENT '所属用户',
+    selector   VARCHAR(32)     NOT NULL                COMMENT '选择器（Cookie 前半段）',
+    token_hash CHAR(64)        NOT NULL                COMMENT '令牌 SHA-256 摘要（不存明文）',
+    expires_at DATETIME        NOT NULL                COMMENT '过期时间',
+    created_at DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_remember_selector (selector),
+    KEY idx_remember_user (user_id),
+    CONSTRAINT fk_remember_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='记住我令牌';

@@ -7,6 +7,10 @@
             <c:choose>
                 <c:when test="${not empty sessionScope.loginUser}">
                     <span class="welcome">你好，<c:out value="${sessionScope.loginUser.username}"/></span>
+                    <a href="${pageContext.request.contextPath}/account/profile">我的账户</a>
+                    <c:if test="${sessionScope.loginUser.admin}">
+                        <a href="${pageContext.request.contextPath}/admin/">管理后台</a>
+                    </c:if>
                     <a href="${pageContext.request.contextPath}/auth/logout">退出登录</a>
                 </c:when>
                 <c:otherwise>
