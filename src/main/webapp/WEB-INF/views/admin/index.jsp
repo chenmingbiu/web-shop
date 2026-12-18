@@ -1,0 +1,38 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>管理后台 · web-shop</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css">
+</head>
+<body>
+<jsp:include page="/WEB-INF/views/common/header.jsp"/>
+
+<main class="container">
+    <h1 class="page-title">管理后台</h1>
+    <jsp:include page="/WEB-INF/views/admin/nav.jsp"/>
+
+    <div class="admin-cards">
+        <a class="card admin-card" href="${pageContext.request.contextPath}/admin/products">
+            <h3>商品管理</h3>
+            <p class="muted">浏览、搜索、新增、修改、上下架与删除商品</p>
+        </a>
+        <a class="card admin-card" href="${pageContext.request.contextPath}/admin/categories">
+            <h3>分类管理</h3>
+            <p class="muted">维护商品分类与排序</p>
+        </a>
+        <div class="card admin-card admin-card-disabled">
+            <h3>订单管理</h3>
+            <p class="muted">即将上线</p>
+        </div>
+        <div class="card admin-card admin-card-disabled">
+            <h3>销售报表</h3>
+            <p class="muted">即将上线</p>
+        </div>
+    </div>
+</main>
+
+<jsp:include page="/WEB-INF/views/common/footer.jsp"/>
+</body>
+</html>
